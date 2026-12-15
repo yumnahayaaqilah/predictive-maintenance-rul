@@ -34,3 +34,18 @@ LGBM_PARAMS = {
     "subsample": 0.6,
     "reg_lambda": 1,
 }
+
+# Sequence models (1D-CNN and LSTM).
+SEQUENCE_LENGTH = 50
+TORCH_TRAINING = {"max_epochs": 40, "patience": 6, "batch_size": 256, "stop_units": 16}
+TORCH_TRIALS = 8
+CNN_SEARCH_SPACE = {
+    "learning_rate": [0.0005, 0.001, 0.003],
+    "channels": [(16, 32), (32, 64)],
+    "dropout": [0.2, 0.5],
+}
+LSTM_SEARCH_SPACE = {
+    "learning_rate": [0.0005, 0.001, 0.003],
+    "hidden_size": [32, 64, 128],
+    "dropout": [0.2, 0.5],
+}

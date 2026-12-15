@@ -1,4 +1,5 @@
-"""Rolling features built from each unit's current and past cycles."""
+"""Rolling features and sequence windows built from each unit's current and past cycles."""
+import numpy as np
 import pandas as pd
 
 
@@ -35,3 +36,15 @@ def _rolling_slope(
     covariance = means[sensors] - sensor_mean.mul(means["cycle"], axis=0)
     variance = means["cycle_sq"] - means["cycle"] ** 2
     return covariance.div(variance.where(df["cycle"] > 1), axis=0).fillna(0)
+
+
+def sequence_rows(df: pd.DataFrame, length: int) -> np.ndarray:
+    """Return, for each row, the positions of its last `length` cycles, oldest first.
+
+    When a unit has fewer past cycles, its first cycle is repeated.
+    Rows must be ordered by unit, then cycle.
+    """
+    position = np.arange(len(df))
+    unit_start = position - df.groupby("unit").cumcount().to_numpy()
+    offsets = np.arange(length - 1, -1, -1)
+    return np.maximum(position[:, None] - offsets, unit_start[:, None])
