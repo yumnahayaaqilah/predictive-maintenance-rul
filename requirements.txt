@@ -1,0 +1,30 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Data
+pandas==3.1.2
+numpy==2.4.6
+scipy==1.17.1
+
+# Plots
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Modeling and tracking
+scikit-learn==1.9.1
+lightgbm==4.7.0
+torch==2.15.0+cpu
+mlflow==3.18.1
+
+# Scheduling
+ortools==9.15.6755
+
+# API
+fastapi==0.168.1
+uvicorn==0.57.0
+pydantic==2.14.4
+pyyaml==6.0.5
+
+# Development
+pytest==9.2.0
+ruff==0.17.7
+locust==2.48.0
