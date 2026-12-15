@@ -49,3 +49,7 @@ LSTM_SEARCH_SPACE = {
     "hidden_size": [32, 64, 128],
     "dropout": [0.2, 0.5],
 }
+
+# Final model: the average of three LSTMs with the best searched setting.
+LSTM_PARAMS = {"learning_rate": 0.003, "hidden_size": 128, "dropout": 0.2}
+ENSEMBLE_SEEDS = [42, 43, 44]
