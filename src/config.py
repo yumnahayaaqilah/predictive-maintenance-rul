@@ -11,3 +11,15 @@ FEATURE_SENSORS = [s for s in SENSOR_COLS if s not in DROPPED_SENSORS]
 
 # Look-back lengths, in cycles, for the rolling features.
 ROLLING_WINDOWS = [10, 30]
+
+# Random search for LightGBM.
+LGBM_TRIALS = 20
+LGBM_SEARCH_SPACE = {
+    "n_estimators": [200, 400, 800],
+    "learning_rate": [0.02, 0.05, 0.1],
+    "num_leaves": [7, 15, 31, 63],
+    "min_child_samples": [20, 50, 100, 200],
+    "colsample_bytree": [0.3, 0.6, 1.0],
+    "subsample": [0.6, 0.8, 1.0],
+    "reg_lambda": [0, 1, 10],
+}
