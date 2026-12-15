@@ -23,3 +23,14 @@ LGBM_SEARCH_SPACE = {
     "subsample": [0.6, 0.8, 1.0],
     "reg_lambda": [0, 1, 10],
 }
+
+# Best setting from the random search in notebooks/03_models.ipynb.
+LGBM_PARAMS = {
+    "n_estimators": 400,
+    "learning_rate": 0.05,
+    "num_leaves": 7,
+    "min_child_samples": 50,
+    "colsample_bytree": 1.0,
+    "subsample": 0.6,
+    "reg_lambda": 1,
+}
