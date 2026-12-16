@@ -72,3 +72,6 @@ N_ARRANGEMENTS = 20
 FIXED_INTERVALS = list(range(60, 201, 10))
 RUL_THRESHOLDS = list(range(5, 96, 5))
 SAFETY_MARGINS = [0, 5, 10, 15, 20]
+
+# Failure cost relative to maintenance, tried besides the base value in costs.yaml.
+OTHER_FAILURE_RATIOS = [5, 20]
