@@ -78,3 +78,7 @@ OTHER_FAILURE_RATIOS = [5, 20]
 
 # Cost of one unused cycle of life, tried besides the base value in costs.yaml.
 OTHER_WASTED_CYCLE_COSTS = [0.005, 0.02]
+
+# API defaults. The margin is the cheapest one found at capacity 2 in notebooks/05.
+SAFETY_MARGIN = 10
+MODEL_VERSION = "lstm-ensemble-v1"
