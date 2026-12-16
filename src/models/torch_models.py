@@ -1,5 +1,7 @@
 """1D-CNN and LSTM for RUL regression, trained with early stopping."""
 from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -54,6 +56,65 @@ def split_stop_units(
     return rows[~is_held_out], rows[is_held_out]
 
 
+@dataclass
+class TrainedNetwork:
+    """A fitted network with the scaling it was trained on."""
+
+    network: nn.Module
+    mean: np.ndarray
+    std: np.ndarray
+    label_scale: float
+
+    def predict(self, values: np.ndarray, windows: np.ndarray) -> np.ndarray:
+        """Predict RUL for each window of row positions in `values`."""
+        inputs = torch.tensor((values - self.mean) / self.std, dtype=torch.float32)
+        return _predict(self.network, inputs, torch.tensor(windows)) * self.label_scale
+
+    def save(self, path: Path) -> None:
+        """Save weights and scaling to one file."""
+        torch.save(
+            {
+                "weights": self.network.state_dict(),
+                "mean": torch.tensor(self.mean),
+                "std": torch.tensor(self.std),
+                "label_scale": self.label_scale,
+            },
+            path,
+        )
+
+    @classmethod
+    def load(cls, path: Path, network: nn.Module) -> "TrainedNetwork":
+        """Rebuild a saved model into an untrained network of the same shape."""
+        saved = torch.load(path, weights_only=True)
+        network.load_state_dict(saved["weights"])
+        return cls(network, saved["mean"].numpy(), saved["std"].numpy(), saved["label_scale"])
+
+
+def train_network(
+    make_network: Callable[[], nn.Module],
+    values: np.ndarray,
+    target: np.ndarray,
+    units: np.ndarray,
+    windows: np.ndarray,
+    rows: np.ndarray,
+    learning_rate: float,
+    training: dict[str, int],
+    seed: int,
+) -> TrainedNetwork:
+    """Train one network on the given rows, holding out some units for early stopping."""
+    fit_rows, stop_rows = split_stop_units(rows, units, training["stop_units"], seed)
+    scaler = StandardScaler().fit(values[fit_rows])
+    inputs = torch.tensor(scaler.transform(values), dtype=torch.float32)
+    label_scale = float(target.max())
+    labels = torch.tensor(target / label_scale, dtype=torch.float32)
+    torch.manual_seed(seed)
+    network = make_network()
+    _fit(
+        network, inputs, labels, torch.tensor(windows), fit_rows, stop_rows, learning_rate, training
+    )
+    return TrainedNetwork(network, scaler.mean_, scaler.scale_, label_scale)
+
+
 def predict_out_of_fold(
     make_network: Callable[[], nn.Module],
     values: np.ndarray,
@@ -66,18 +127,12 @@ def predict_out_of_fold(
     seed: int,
 ) -> np.ndarray:
     """Train one network per fold and predict the units that fold never saw."""
-    scale = target.max()
-    labels = torch.tensor(target / scale, dtype=torch.float32)
-    window_rows = torch.tensor(windows)
     predictions = np.empty(len(target))
     for train_rows, valid_rows in folds:
-        fit_rows, stop_rows = split_stop_units(train_rows, units, training["stop_units"], seed)
-        scaler = StandardScaler().fit(values[fit_rows])
-        inputs = torch.tensor(scaler.transform(values), dtype=torch.float32)
-        torch.manual_seed(seed)
-        network = make_network()
-        _fit(network, inputs, labels, window_rows, fit_rows, stop_rows, learning_rate, training)
-        predictions[valid_rows] = _predict(network, inputs, window_rows, valid_rows) * scale
+        trained = train_network(
+            make_network, values, target, units, windows, train_rows, learning_rate, training, seed
+        )
+        predictions[valid_rows] = trained.predict(values, windows[valid_rows])
     return predictions
 
 
@@ -96,7 +151,7 @@ def _fit(network, inputs, labels, window_rows, fit_rows, stop_rows, learning_rat
             loss = loss_function(network(inputs[window_rows[batch]]), labels[batch])
             loss.backward()
             optimizer.step()
-        stop_predictions = _predict(network, inputs, window_rows, stop_rows)
+        stop_predictions = _predict(network, inputs, window_rows[stop_rows])
         stop_loss = np.mean((stop_predictions - stop_labels) ** 2)
         if stop_loss < best_loss:
             best_loss, best_epoch = stop_loss, epoch
@@ -106,9 +161,8 @@ def _fit(network, inputs, labels, window_rows, fit_rows, stop_rows, learning_rat
     network.load_state_dict(best_weights)
 
 
-def _predict(network, inputs, window_rows, rows) -> np.ndarray:
+def _predict(network: nn.Module, inputs: torch.Tensor, window_rows: torch.Tensor) -> np.ndarray:
     """Predict in chunks with dropout turned off."""
     network.eval()
     with torch.no_grad():
-        chunks = [network(inputs[window_rows[chunk]]) for chunk in torch.tensor(rows).split(4096)]
-    return torch.cat(chunks).numpy()
+        return torch.cat([network(inputs[chunk]) for chunk in window_rows.split(4096)]).numpy()

@@ -57,3 +57,6 @@ ENSEMBLE_SEEDS = [42, 43, 44]
 # Prediction intervals: one half-width per group of predicted RUL.
 INTERVAL_COVERAGE = 0.90
 INTERVAL_EDGES = [25, 50, 75, 100]
+
+# Best 1D-CNN setting, kept only for the comparison on the test set.
+CNN_PARAMS = {"learning_rate": 0.003, "channels": (16, 32), "dropout": 0.2}
