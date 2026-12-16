@@ -1,0 +1,6 @@
+# Send only what the image needs
+*
+!requirements-api.txt
+!configs
+!src
+**/__pycache__
