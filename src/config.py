@@ -75,3 +75,6 @@ SAFETY_MARGINS = [0, 5, 10, 15, 20]
 
 # Failure cost relative to maintenance, tried besides the base value in costs.yaml.
 OTHER_FAILURE_RATIOS = [5, 20]
+
+# Cost of one unused cycle of life, tried besides the base value in costs.yaml.
+OTHER_WASTED_CYCLE_COSTS = [0.005, 0.02]
