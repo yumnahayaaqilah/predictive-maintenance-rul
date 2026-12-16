@@ -1,0 +1,4 @@
+# Relative costs, not real currency. These are assumptions, not NASA data.
+maintenance: 1.0    # one planned maintenance
+failure: 10.0       # one unexpected failure
+wasted_cycle: 0.01  # each cycle of life left unused at maintenance

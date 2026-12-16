@@ -60,3 +60,10 @@ INTERVAL_EDGES = [25, 50, 75, 100]
 
 # Best 1D-CNN setting, kept only for the comparison on the test set.
 CNN_PARAMS = {"learning_rate": 0.003, "channels": (16, 32), "dropout": 0.2}
+
+# Workshop simulation. The workshop is our own assumption, not part of the NASA data.
+PERIOD_CYCLES = 5
+CAPACITY = 2
+HORIZON_PERIODS = 16
+START_SPREAD = 200
+N_ARRANGEMENTS = 20
