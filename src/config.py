@@ -67,3 +67,8 @@ CAPACITY = 2
 HORIZON_PERIODS = 16
 START_SPREAD = 200
 N_ARRANGEMENTS = 20
+
+# Values tried when tuning each maintenance policy.
+FIXED_INTERVALS = list(range(60, 201, 10))
+RUL_THRESHOLDS = list(range(5, 96, 5))
+SAFETY_MARGINS = [0, 5, 10, 15, 20]
