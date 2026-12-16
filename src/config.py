@@ -53,3 +53,7 @@ LSTM_SEARCH_SPACE = {
 # Final model: the average of three LSTMs with the best searched setting.
 LSTM_PARAMS = {"learning_rate": 0.003, "hidden_size": 128, "dropout": 0.2}
 ENSEMBLE_SEEDS = [42, 43, 44]
+
+# Prediction intervals: one half-width per group of predicted RUL.
+INTERVAL_COVERAGE = 0.90
+INTERVAL_EDGES = [25, 50, 75, 100]
