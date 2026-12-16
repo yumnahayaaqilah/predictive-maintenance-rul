@@ -20,5 +20,8 @@ COPY src/ src/
 RUN useradd --no-create-home api
 USER api
 
+# One thread per request: the LSTMs are small, and splitting them made /predict 8x slower
+ENV OMP_NUM_THREADS=1
+
 EXPOSE 8000
 CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
